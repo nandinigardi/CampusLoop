@@ -1,0 +1,150 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add New Item — CampusLoop Student Rental Marketplace</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body data-page="add-product">
+  <div class="app-shell">
+    <aside id="appSidebar" class="sidebar"></aside>
+
+    <div class="main-wrapper">
+      <header id="appTopbar" class="topbar"></header>
+
+      <main class="page-content">
+        <section class="page-header">
+          <div>
+            <h2 class="page-heading">Add New Item</h2>
+            <p class="page-subtitle">List your laptop, textbooks, bicycle, or study gear for fellow students to rent.</p>
+          </div>
+          <div class="page-actions">
+            <a href="my-listings.html" class="btn btn-outline">
+              <i data-lucide="package"></i>
+              View My Listings
+            </a>
+          </div>
+        </section>
+
+        <form id="addItemForm" class="add-item-layout" novalidate>
+          <!-- Left: Form Fields -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">
+                <i data-lucide="file-plus"></i>
+                Item Information
+              </h3>
+            </div>
+            <div class="card-body" style="display:flex;flex-direction:column;gap:16px;">
+              <div class="form-group">
+                <label for="itemName" class="form-label">Item Name <span class="req">*</span></label>
+                <input type="text" id="itemName" class="form-control" placeholder="e.g., Dell XPS 13 Laptop or Calculus Textbook">
+                <span class="form-error" id="errItemName"></span>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="itemCategory" class="form-label">Category <span class="req">*</span></label>
+                  <select id="itemCategory" class="form-control">
+                    <option value="">Select category</option>
+                    <option value="Electronics">Electronics</option>
+                    <option value="Books">Books</option>
+                    <option value="Bicycles">Bicycles</option>
+                    <option value="Calculators">Calculators</option>
+                    <option value="Photography">Photography</option>
+                    <option value="Audio">Audio</option>
+                  </select>
+                  <span class="form-error" id="errItemCategory"></span>
+                </div>
+
+                <div class="form-group">
+                  <label for="itemAvailability" class="form-label">Availability <span class="req">*</span></label>
+                  <select id="itemAvailability" class="form-control">
+                    <option value="Available">Available</option>
+                    <option value="Rented">Rented</option>
+                    <option value="Unavailable">Unavailable</option>
+                  </select>
+                  <span class="form-error" id="errItemAvailability"></span>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="itemDescription" class="form-label">Description <span class="req">*</span></label>
+                <textarea id="itemDescription" class="form-control" placeholder="Describe the condition, included accessories (charger, case, lock), and ideal use case..."></textarea>
+                <span class="form-error" id="errItemDescription"></span>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="itemPrice" class="form-label">Rental Price per Day ($) <span class="req">*</span></label>
+                  <input type="number" id="itemPrice" class="form-control" min="1" step="1" placeholder="e.g., 12">
+                  <span class="form-error" id="errItemPrice"></span>
+                </div>
+
+                <div class="form-group">
+                  <label for="itemDeposit" class="form-label">Security Deposit ($) <span class="req">*</span></label>
+                  <input type="number" id="itemDeposit" class="form-control" min="0" step="1" placeholder="e.g., 80">
+                  <span class="form-error" id="errItemDeposit"></span>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="itemLocation" class="form-label">Campus Pickup Location <span class="req">*</span></label>
+                <input type="text" id="itemLocation" class="form-control" placeholder="e.g., North Campus, Hostel Block B">
+                <span class="form-error" id="errItemLocation"></span>
+              </div>
+
+              <div style="display:flex;justify-content:flex-end;gap:10px;padding-top:8px;border-top:1px solid var(--border-subtle);">
+                <button type="reset" class="btn btn-outline" id="resetAddFormBtn">Clear Form</button>
+                <button type="submit" class="btn btn-primary">
+                  <i data-lucide="check-circle"></i>
+                  Submit Listing
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Product Image Upload & Preview -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">
+                <i data-lucide="image"></i>
+                Product Image
+              </h3>
+            </div>
+            <div class="card-body" style="display:flex;flex-direction:column;gap:14px;">
+              <div class="upload-preview-box" id="imagePreviewBox">
+                <div style="text-align:center;color:var(--muted);padding:20px;">
+                  <i data-lucide="image-plus" style="width:36px;height:36px;margin:0 auto 8px;display:block;color:var(--secondary);"></i>
+                  <div style="font-size:0.86rem;font-weight:600;color:var(--primary);">Image Preview</div>
+                  <div style="font-size:0.78rem;margin-top:4px;">Upload a photo or select a category to preview</div>
+                </div>
+              </div>
+
+              <label for="itemImageInput" class="upload-zone" id="uploadDropzone">
+                <input type="file" id="itemImageInput" accept="image/*" hidden>
+                <i data-lucide="upload-cloud" style="width:26px;height:26px;color:var(--secondary);margin:0 auto 8px;display:block;"></i>
+                <div style="font-size:0.86rem;font-weight:600;color:var(--primary);">Click to upload product image</div>
+                <div style="font-size:0.76rem;color:var(--muted);margin-top:4px;">PNG or JPG up to 5MB (4:3 recommended)</div>
+              </label>
+
+              <span class="form-error" id="errItemImage"></span>
+              <span class="form-hint">If no custom file is uploaded, CampusLoop uses a clean category reference image automatically.</span>
+            </div>
+          </div>
+        </form>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/listings.js"></script>
+</body>
+</html>

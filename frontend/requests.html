@@ -1,0 +1,82 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rental Requests — CampusLoop Student Rental Marketplace</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body data-page="requests">
+  <div class="app-shell">
+    <aside id="appSidebar" class="sidebar"></aside>
+
+    <div class="main-wrapper">
+      <header id="appTopbar" class="topbar"></header>
+
+      <main class="page-content">
+        <section class="page-header">
+          <div>
+            <h2 class="page-heading">Rental Requests</h2>
+            <p class="page-subtitle">Review incoming booking requests from students for your listed items.</p>
+          </div>
+          <div class="page-actions">
+            <a href="my-listings.html" class="btn btn-outline">
+              <i data-lucide="package"></i>
+              My Listings
+            </a>
+          </div>
+        </section>
+
+        <!-- Filter Tabs -->
+        <div class="tabs-bar" id="requestsTabs" role="tablist">
+          <button type="button" class="tab-btn active" data-status="all">
+            All Requests <span class="tab-count" id="countReqAll">0</span>
+          </button>
+          <button type="button" class="tab-btn" data-status="Pending">
+            Pending <span class="tab-count" id="countReqPending">0</span>
+          </button>
+          <button type="button" class="tab-btn" data-status="Accepted">
+            Accepted <span class="tab-count" id="countReqAccepted">0</span>
+          </button>
+          <button type="button" class="tab-btn" data-status="Rejected">
+            Rejected <span class="tab-count" id="countReqRejected">0</span>
+          </button>
+        </div>
+
+        <section class="card">
+          <div class="card-header">
+            <h3 class="card-title">
+              <i data-lucide="inbox"></i>
+              Incoming Requests
+            </h3>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Requester</th>
+                  <th>Rental Dates</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                  <th style="text-align:right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="requestsTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/requests.js"></script>
+</body>
+</html>

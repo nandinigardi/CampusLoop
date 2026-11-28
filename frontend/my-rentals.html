@@ -1,0 +1,111 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Rentals — CampusLoop Student Rental Marketplace</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body data-page="my-rentals">
+  <div class="app-shell">
+    <aside id="appSidebar" class="sidebar"></aside>
+
+    <div class="main-wrapper">
+      <header id="appTopbar" class="topbar"></header>
+
+      <main class="page-content">
+        <section class="page-header">
+          <div>
+            <h2 class="page-heading">My Rentals</h2>
+            <p class="page-subtitle">Track items you are currently renting, upcoming pickups, and past rental history.</p>
+          </div>
+          <div class="page-actions">
+            <a href="products.html" class="btn btn-primary">
+              <i data-lucide="compass"></i>
+              Explore Items
+            </a>
+          </div>
+        </section>
+
+        <!-- Summary Strip -->
+        <section class="stats-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+          <div class="stat-card">
+            <div>
+              <div class="stat-label">Currently Rented</div>
+              <div class="stat-value" id="rentalStatActive">0</div>
+              <div class="stat-meta">In your possession</div>
+            </div>
+            <div class="stat-icon blue"><i data-lucide="clock"></i></div>
+          </div>
+          <div class="stat-card">
+            <div>
+              <div class="stat-label">Upcoming Rentals</div>
+              <div class="stat-value" id="rentalStatUpcoming">0</div>
+              <div class="stat-meta">Scheduled campus pickups</div>
+            </div>
+            <div class="stat-icon amber"><i data-lucide="calendar"></i></div>
+          </div>
+          <div class="stat-card">
+            <div>
+              <div class="stat-label">Rental History</div>
+              <div class="stat-value" id="rentalStatCompleted">0</div>
+              <div class="stat-meta positive">Completed &amp; returned</div>
+            </div>
+            <div class="stat-icon teal"><i data-lucide="check-circle-2"></i></div>
+          </div>
+        </section>
+
+        <!-- Filter Tabs -->
+        <div class="tabs-bar" id="rentalsTabs" role="tablist">
+          <button type="button" class="tab-btn active" data-status="all">
+            All Rentals <span class="tab-count" id="countRentAll">0</span>
+          </button>
+          <button type="button" class="tab-btn" data-status="Active">
+            Currently Rented <span class="tab-count" id="countRentActive">0</span>
+          </button>
+          <button type="button" class="tab-btn" data-status="Upcoming">
+            Upcoming <span class="tab-count" id="countRentUpcoming">0</span>
+          </button>
+          <button type="button" class="tab-btn" data-status="Completed">
+            Rental History <span class="tab-count" id="countRentCompleted">0</span>
+          </button>
+        </div>
+
+        <section class="card">
+          <div class="card-header">
+            <h3 class="card-title">
+              <i data-lucide="calendar-check"></i>
+              Rental Bookings
+            </h3>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Owner &amp; Pickup</th>
+                  <th>Start Date</th>
+                  <th>End Date</th>
+                  <th>Total Cost</th>
+                  <th>Status</th>
+                  <th style="text-align:right;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="rentalsTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/rentals.js"></script>
+</body>
+</html>

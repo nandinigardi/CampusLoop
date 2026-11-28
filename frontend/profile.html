@@ -1,0 +1,129 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile — CampusLoop Student Rental Marketplace</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body data-page="profile">
+  <div class="app-shell">
+    <aside id="appSidebar" class="sidebar"></aside>
+
+    <div class="main-wrapper">
+      <header id="appTopbar" class="topbar"></header>
+
+      <main class="page-content">
+        <section class="page-header">
+          <div>
+            <h2 class="page-heading">My Profile</h2>
+            <p class="page-subtitle">Student profile details used for campus pickups and rental listings (demo mode).</p>
+          </div>
+          <div class="page-actions">
+            <button type="button" id="editProfileToggleBtn" class="btn btn-primary">
+              <i data-lucide="pencil"></i>
+              Edit Profile
+            </button>
+          </div>
+        </section>
+
+        <section class="profile-layout">
+          <!-- Left: Summary Card -->
+          <div class="card">
+            <div class="card-body">
+              <div class="profile-avatar-lg" id="profileAvatarLg">AM</div>
+              <h3 id="summaryName" style="margin:0 0 4px;font-size:1.15rem;font-weight:700;color:var(--primary);">Aarav Mehta</h3>
+              <div id="summaryCollege" style="font-size:0.85rem;color:var(--muted);">State Institute of Technology</div>
+              <div style="margin-top:10px;">
+                <span class="badge badge-available">Campus Demo Profile</span>
+              </div>
+
+              <div class="info-list">
+                <div class="info-row">
+                  <i data-lucide="mail"></i>
+                  <span id="summaryEmail">aarav.mehta@campus.edu</span>
+                </div>
+                <div class="info-row">
+                  <i data-lucide="phone"></i>
+                  <span id="summaryPhone">+91 98765 43210</span>
+                </div>
+                <div class="info-row">
+                  <i data-lucide="map-pin"></i>
+                  <span id="summaryLocation">North Campus, Hostel Block B</span>
+                </div>
+                <div class="info-row">
+                  <i data-lucide="calendar"></i>
+                  <span id="summaryMemberSince">Member since August 2025</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Editable Profile Details Form -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">
+                <i data-lucide="user-cog"></i>
+                Profile Information
+              </h3>
+              <span class="category-pill" id="profileModeBadge">View Mode</span>
+            </div>
+            <div class="card-body">
+              <form id="profileForm" style="display:flex;flex-direction:column;gap:16px;" novalidate>
+                <div class="form-grid-2">
+                  <div class="form-group">
+                    <label for="profName" class="form-label">Full Name</label>
+                    <input type="text" id="profName" class="form-control" disabled required>
+                    <span class="form-error" id="errProfName"></span>
+                  </div>
+                  <div class="form-group">
+                    <label for="profEmail" class="form-label">Campus Email</label>
+                    <input type="email" id="profEmail" class="form-control" disabled required>
+                    <span class="form-error" id="errProfEmail"></span>
+                  </div>
+                </div>
+
+                <div class="form-grid-2">
+                  <div class="form-group">
+                    <label for="profCollege" class="form-label">College / University</label>
+                    <input type="text" id="profCollege" class="form-control" disabled required>
+                    <span class="form-error" id="errProfCollege"></span>
+                  </div>
+                  <div class="form-group">
+                    <label for="profPhone" class="form-label">Phone Number</label>
+                    <input type="tel" id="profPhone" class="form-control" disabled required>
+                    <span class="form-error" id="errProfPhone"></span>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="profLocation" class="form-label">Campus Location</label>
+                  <input type="text" id="profLocation" class="form-control" disabled required>
+                  <span class="form-error" id="errProfLocation"></span>
+                </div>
+
+                <div id="profileEditActions" style="display:none;justify-content:flex-end;gap:10px;padding-top:10px;border-top:1px solid var(--border-subtle);">
+                  <button type="button" id="cancelProfileBtn" class="btn btn-outline">Cancel</button>
+                  <button type="submit" class="btn btn-primary">
+                    <i data-lucide="save"></i>
+                    Save Changes
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/profile.js"></script>
+</body>
+</html>

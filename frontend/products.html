@@ -1,0 +1,97 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Explore Items — CampusLoop Student Rental Marketplace</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body data-page="products">
+  <div class="app-shell">
+    <aside id="appSidebar" class="sidebar"></aside>
+
+    <div class="main-wrapper">
+      <header id="appTopbar" class="topbar"></header>
+
+      <main class="page-content">
+        <section class="page-header">
+          <div>
+            <h2 class="page-heading">Explore Rental Items</h2>
+            <p class="page-subtitle">Browse verified student gear, textbooks, and electronics across campus.</p>
+          </div>
+          <div class="page-actions">
+            <span id="resultsCount" class="category-pill" style="font-size:0.8rem;padding:6px 12px;">0 items</span>
+            <a href="add-product.html" class="btn btn-primary">
+              <i data-lucide="plus-circle"></i>
+              List an Item
+            </a>
+          </div>
+        </section>
+
+        <!-- Search & Filters -->
+        <section class="filter-bar" aria-label="Catalog Filters">
+          <div class="form-group">
+            <label for="filterSearch" class="form-label">Search</label>
+            <input type="search" id="filterSearch" class="form-control" placeholder="Search by item, location, or owner...">
+          </div>
+
+          <div class="form-group">
+            <label for="filterCategory" class="form-label">Category</label>
+            <select id="filterCategory" class="form-control">
+              <option value="all">All Categories</option>
+              <option value="Electronics">Electronics</option>
+              <option value="Books">Books</option>
+              <option value="Bicycles">Bicycles</option>
+              <option value="Calculators">Calculators</option>
+              <option value="Photography">Photography</option>
+              <option value="Audio">Audio</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="filterPrice" class="form-label">Price Range</label>
+            <select id="filterPrice" class="form-control">
+              <option value="all">Any Daily Rate</option>
+              <option value="under5">Under $5 / day</option>
+              <option value="5to10">$5 – $10 / day</option>
+              <option value="over10">Over $10 / day</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="filterAvailability" class="form-label">Availability</label>
+            <select id="filterAvailability" class="form-control">
+              <option value="all">All Statuses</option>
+              <option value="Available">Available</option>
+              <option value="Rented">Rented</option>
+              <option value="Unavailable">Unavailable</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="filterSort" class="form-label">Sort By</label>
+            <select id="filterSort" class="form-control">
+              <option value="newest">Newest Listed</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="name-asc">Name: A to Z</option>
+            </select>
+          </div>
+        </section>
+
+        <!-- Catalog Grid -->
+        <section id="productsGrid" class="products-grid" aria-live="polite"></section>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/products.js"></script>
+</body>
+</html>

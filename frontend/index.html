@@ -1,0 +1,169 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — CampusLoop Student Rental Marketplace</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="appSidebar" class="sidebar"></aside>
+
+    <div class="main-wrapper">
+      <header id="appTopbar" class="topbar"></header>
+
+      <main class="page-content">
+        <!-- Welcome Header & Quick Actions -->
+        <section class="page-header">
+          <div>
+            <h2 class="page-heading">Welcome to CampusLoop</h2>
+            <p class="page-subtitle">Overview of your campus listings, active rentals, and incoming requests.</p>
+          </div>
+          <div class="page-actions">
+            <a href="add-product.html" class="btn btn-primary">
+              <i data-lucide="plus-circle"></i>
+              Add New Item
+            </a>
+            <a href="products.html" class="btn btn-outline">
+              <i data-lucide="compass"></i>
+              Explore Items
+            </a>
+            <a href="requests.html" class="btn btn-outline">
+              <i data-lucide="inbox"></i>
+              View Requests
+            </a>
+          </div>
+        </section>
+
+        <!-- Summary KPI Cards -->
+        <section class="stats-grid" aria-label="Dashboard Summary">
+          <div class="stat-card">
+            <div>
+              <div class="stat-label">Total Listed Items</div>
+              <div class="stat-value" id="statListed">0</div>
+              <div class="stat-meta positive" id="statListedMeta">Items shared on campus</div>
+            </div>
+            <div class="stat-icon navy">
+              <i data-lucide="package"></i>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div>
+              <div class="stat-label">Active Rentals</div>
+              <div class="stat-value" id="statActive">0</div>
+              <div class="stat-meta" id="statActiveMeta">Currently rented items</div>
+            </div>
+            <div class="stat-icon blue">
+              <i data-lucide="calendar-check"></i>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div>
+              <div class="stat-label">Pending Requests</div>
+              <div class="stat-value" id="statPending">0</div>
+              <div class="stat-meta" id="statPendingMeta">Awaiting your response</div>
+            </div>
+            <div class="stat-icon amber">
+              <i data-lucide="clock"></i>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div>
+              <div class="stat-label">Total Earnings</div>
+              <div class="stat-value" id="statEarnings">$0</div>
+              <div class="stat-meta positive">Semester campus earnings</div>
+            </div>
+            <div class="stat-icon teal">
+              <i data-lucide="wallet"></i>
+            </div>
+          </div>
+        </section>
+
+        <!-- Chart + Pending Rental Requests -->
+        <section class="dashboard-grid-main">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">
+                <i data-lucide="bar-chart-3"></i>
+                Rental Activity &amp; Earnings
+              </h3>
+              <span class="category-pill">Last 6 Months</span>
+            </div>
+            <div class="card-body">
+              <div class="chart-wrap">
+                <canvas id="activityChart" aria-label="Monthly rental activity and earnings chart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">
+                <i data-lucide="inbox"></i>
+                Pending Rental Requests
+              </h3>
+              <a href="requests.html" class="card-link">View all</a>
+            </div>
+            <div class="card-body">
+              <div id="dashboardPendingList" class="mini-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Recent Rental Activity Table + Recently Added Products -->
+        <section class="dashboard-grid-bottom">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">
+                <i data-lucide="activity"></i>
+                Recent Rental Activity
+              </h3>
+              <a href="my-rentals.html" class="card-link">My Rentals</a>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Item</th>
+                    <th>Dates</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="recentActivityBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">
+                <i data-lucide="sparkles"></i>
+                Recently Added Products
+              </h3>
+              <a href="products.html" class="card-link">Explore catalog</a>
+            </div>
+            <div class="card-body">
+              <div id="recentProductsList" class="mini-list"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

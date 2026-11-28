@@ -1,0 +1,184 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Listings — CampusLoop Student Rental Marketplace</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body data-page="my-listings">
+  <div class="app-shell">
+    <aside id="appSidebar" class="sidebar"></aside>
+
+    <div class="main-wrapper">
+      <header id="appTopbar" class="topbar"></header>
+
+      <main class="page-content">
+        <section class="page-header">
+          <div>
+            <h2 class="page-heading">My Listings</h2>
+            <p class="page-subtitle">Manage your shared items, update daily rates, and toggle availability.</p>
+          </div>
+          <div class="page-actions">
+            <a href="add-product.html" class="btn btn-primary">
+              <i data-lucide="plus-circle"></i>
+              Add New Item
+            </a>
+          </div>
+        </section>
+
+        <!-- Search & Filter Bar -->
+        <section class="filter-bar" style="grid-template-columns:1.6fr 1fr 1fr;" aria-label="Filter My Listings">
+          <div class="form-group">
+            <label for="listingSearch" class="form-label">Search Listings</label>
+            <input type="search" id="listingSearch" class="form-control" placeholder="Search by item name or location...">
+          </div>
+
+          <div class="form-group">
+            <label for="listingCategoryFilter" class="form-label">Category</label>
+            <select id="listingCategoryFilter" class="form-control">
+              <option value="all">All Categories</option>
+              <option value="Electronics">Electronics</option>
+              <option value="Books">Books</option>
+              <option value="Bicycles">Bicycles</option>
+              <option value="Calculators">Calculators</option>
+              <option value="Photography">Photography</option>
+              <option value="Audio">Audio</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="listingStatusFilter" class="form-label">Status</label>
+            <select id="listingStatusFilter" class="form-control">
+              <option value="all">All Statuses</option>
+              <option value="Available">Available</option>
+              <option value="Rented">Rented</option>
+              <option value="Unavailable">Unavailable</option>
+            </select>
+          </div>
+        </section>
+
+        <!-- Listings Table Card -->
+        <section class="card">
+          <div class="card-header">
+            <h3 class="card-title">
+              <i data-lucide="package"></i>
+              Your Listed Items
+            </h3>
+            <span id="listingsCountBadge" class="category-pill">0 items</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Category</th>
+                  <th>Daily Rate</th>
+                  <th>Deposit</th>
+                  <th>Status</th>
+                  <th style="text-align:right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="myListingsBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Edit Listing Modal -->
+  <div class="modal-overlay" id="editListingModal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title" id="editModalTitle">Edit Listing</h3>
+        <button type="button" class="icon-btn" id="closeEditModal" aria-label="Close modal">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <form id="editListingForm">
+        <div class="modal-body" style="display:flex;flex-direction:column;gap:14px;">
+          <input type="hidden" id="editItemId">
+          <div class="form-group">
+            <label for="editItemName" class="form-label">Item Name</label>
+            <input type="text" id="editItemName" class="form-control" required>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="editItemCategory" class="form-label">Category</label>
+              <select id="editItemCategory" class="form-control" required>
+                <option value="Electronics">Electronics</option>
+                <option value="Books">Books</option>
+                <option value="Bicycles">Bicycles</option>
+                <option value="Calculators">Calculators</option>
+                <option value="Photography">Photography</option>
+                <option value="Audio">Audio</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="editItemAvailability" class="form-label">Status</label>
+              <select id="editItemAvailability" class="form-control" required>
+                <option value="Available">Available</option>
+                <option value="Rented">Rented</option>
+                <option value="Unavailable">Unavailable</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="editItemPrice" class="form-label">Price / Day ($)</label>
+              <input type="number" id="editItemPrice" class="form-control" min="1" required>
+            </div>
+            <div class="form-group">
+              <label for="editItemDeposit" class="form-label">Security Deposit ($)</label>
+              <input type="number" id="editItemDeposit" class="form-control" min="0" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="editItemLocation" class="form-label">Location</label>
+            <input type="text" id="editItemLocation" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label for="editItemDescription" class="form-label">Description</label>
+            <textarea id="editItemDescription" class="form-control" rows="3" required></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" id="cancelEditModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="modal-overlay" id="deleteListingModal" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal-card" style="max-width:420px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="deleteModalTitle">Delete Listing</h3>
+        <button type="button" class="icon-btn" id="closeDeleteModal" aria-label="Close modal">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0;font-size:0.9rem;color:var(--text);">
+          Are you sure you want to remove <strong id="deleteItemNameLabel">this listing</strong>? This action cannot be undone.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" id="cancelDeleteModal">Cancel</button>
+        <button type="button" class="btn btn-danger-outline" id="confirmDeleteBtn" style="background:var(--danger);color:#fff;border-color:var(--danger);">Delete Item</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/listings.js"></script>
+</body>
+</html>
