@@ -7,6 +7,37 @@
 
   const SS = window.CampusLoop;
   let currentTab = 'all';
+  let rentals= [];
+  async function loadRentals() {
+    try {
+        const apiRentals = await window.CampusLoopAPI.getRentalsByRenter(2);
+
+        rentals = apiRentals.map(function (r) {
+            return {
+                id: r.id,
+                productId: r.product.id,
+                productName: r.product.name,
+                productImage: r.product.imageUrl || '',
+                category: r.product.category ? r.product.category.name : '',
+                ownerName: r.owner.fullName,
+                location: r.product.location || '',
+                startDate: r.startDate,
+                endDate: r.endDate,
+                days: r.days,
+                totalCost: Number(r.totalCost),
+                status: r.status
+            };
+        });
+
+        renderRentals();
+
+    } catch (error) {
+        console.error('Rentals loading error:', error);
+        document.getElementById('rentalsTableBody').innerHTML =
+            '<tr><td colspan="7">Unable to load rentals. Please check the backend.</td></tr>';
+    }
+}
+ 
 
   function updateSummaryAndCounts(rentals) {
     const active = rentals.filter(function (r) { return r.status === 'Active'; }).length;
@@ -24,7 +55,7 @@
   }
 
   function renderRentals() {
-    const allRentals = SS.Store.getRentals();
+    const allRentals = rentals;
     updateSummaryAndCounts(allRentals);
 
     const list = currentTab === 'all'
@@ -77,19 +108,22 @@
     }).join('');
 
     tbody.querySelectorAll('button[data-complete]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
+    btn.addEventListener('click', async function () {
         const id = btn.getAttribute('data-complete');
-        const rentals = SS.Store.getRentals();
-        const target = rentals.find(function (item) { return item.id === id; });
-        if (target) {
-          target.status = 'Completed';
-          SS.Store.saveRentals(rentals);
-          SS.showToast('Rental marked as returned and moved to history.');
-          renderRentals();
-        }
-      });
-    });
 
+        try {
+            await window.CampusLoopAPI.updateRentalStatus(id, 'Completed');
+
+            SS.showToast('Rental marked as returned and moved to history.');
+
+            await loadRentals();
+
+        } catch (error) {
+            console.error('Rental status update error:', error);
+            SS.showToast('Unable to update rental status.', 'error');
+        }
+    });
+});
     SS.refreshIcons();
   }
 
@@ -105,6 +139,6 @@
       });
     });
 
-    renderRentals();
+    loadRentals();
   });
 })();

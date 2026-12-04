@@ -7,9 +7,10 @@
 
   const SS = window.CampusLoop;
   let isEditing = false;
+  let currentProfile = null;
 
-  function populateProfile() {
-    const profile = SS.Store.getProfile();
+  async function populateProfile() {
+    const profile = currentProfile;
     const initials = SS.getInitials(profile.name);
 
     document.getElementById('profileAvatarLg').textContent = initials;
@@ -26,6 +27,26 @@
     document.getElementById('profPhone').value = profile.phone;
     document.getElementById('profLocation').value = profile.location;
   }
+  async function loadProfile() {
+    try {
+        const student = await window.CampusLoopAPI.getStudentById(1);
+
+        currentProfile = {
+            name: student.fullName,
+            email: student.email,
+            college: student.college,
+            phone: student.phone,
+            location: student.location,
+            memberSince: student.createdAt
+        };
+
+        populateProfile();
+
+    } catch (error) {
+        console.error('Profile loading error:', error);
+        SS.showToast('Unable to load profile.', 'error');
+    }
+}
 
   function setEditMode(editing) {
     isEditing = editing;
@@ -53,7 +74,7 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     SS.initShell({ activePage: 'profile', pageTitle: 'My Profile' });
-    populateProfile();
+    loadProfile();
 
     const toggleBtn = document.getElementById('editProfileToggleBtn');
     const cancelBtn = document.getElementById('cancelProfileBtn');
@@ -67,7 +88,7 @@
       setEditMode(false);
     });
 
-    form.addEventListener('submit', function (e) {
+    form.addEventListener('submit', async function (e) {
       e.preventDefault();
 
       const name = document.getElementById('profName').value.trim();
@@ -98,13 +119,29 @@
         return;
       }
 
-      SS.Store.saveProfile({
+      try {
+    await window.CampusLoopAPI.updateStudent(1, {
+        fullName: name,
+        email: email,
+        college: college,
+        phone: phone,
+        location: location
+    });
+
+    currentProfile = {
+        ...currentProfile,
         name: name,
         email: email,
         college: college,
         phone: phone,
         location: location
-      });
+    };
+
+} catch (error) {
+    console.error('Profile update error:', error);
+    SS.showToast('Unable to update profile.', 'error');
+    return;
+}
 
       setEditMode(false);
       populateProfile();

@@ -123,7 +123,7 @@
       return true;
     }
 
-    form.addEventListener('submit', function (e) {
+    form.addEventListener('submit', async function (e) {
       e.preventDefault();
 
       const validName = setError(nameEl, 'errItemName', nameEl.value.trim().length >= 3 ? '' : 'Enter an item name (at least 3 characters).');
@@ -142,16 +142,38 @@
 
       const finalImage = uploadedDataUrl || CATEGORY_FALLBACK_IMAGES[catEl.value] || 'assets/images/laptop.jpg';
 
-      SS.Store.addProduct({
+      try {
+    const productData = {
         name: nameEl.value.trim(),
-        category: catEl.value,
+        category: {
+            id: Number({
+                Electronics: 1,
+                Books: 2,
+                Bicycles: 3,
+                Calculators: 4,
+                Photography: 5,
+                Audio: 6
+            }[catEl.value])
+        },
         description: descEl.value.trim(),
         pricePerDay: priceVal,
         deposit: depVal,
         availability: availEl.value,
         location: locEl.value.trim(),
-        image: finalImage
-      });
+        imageUrl: ''
+        ,
+        owner: {
+            id: 1
+        }
+    };
+
+    await window.CampusLoopAPI.createProduct(productData);
+
+} catch (error) {
+    console.error('Product saving error:', error);
+    SS.showToast('Unable to publish listing. Please try again.', 'error');
+    return;
+}
 
       SS.showToast('Listing published to CampusLoop!');
       setTimeout(function () {
@@ -177,6 +199,37 @@
     const editForm = document.getElementById('editListingForm');
     const deleteModal = document.getElementById('deleteListingModal');
     let pendingDeleteId = null;
+    let products = [];
+
+async function loadMyListings() {
+    try {
+        const apiProducts = await window.CampusLoopAPI.getProducts();
+
+        products = apiProducts
+            .filter(function (p) {
+                return p.owner && p.owner.id === 1;
+            })
+            .map(function (p) {
+                return {
+                    id: p.id,
+                    name: p.name,
+                    category: p.category ? p.category.name : '',
+                    description: p.description || '',
+                    pricePerDay: Number(p.pricePerDay || 0),
+                    deposit: Number(p.deposit || 0),
+                    availability: p.availability,
+                    location: p.location || '',
+                    image: p.imageUrl || ''
+                };
+            });
+
+        renderListings();
+
+    } catch (error) {
+        console.error('My Listings loading error:', error);
+        tbody.innerHTML = '<tr><td colspan="6">Unable to load listings. Please check the backend.</td></tr>';
+    }
+}
 
     function closeEditModal() { editModal.classList.remove('open'); }
     function closeDeleteModal() {
@@ -201,37 +254,74 @@
       editModal.classList.add('open');
     }
 
-    editForm.addEventListener('submit', function (e) {
+    editForm.addEventListener('submit', async function (e) {
       e.preventDefault();
       const id = document.getElementById('editItemId').value;
-      SS.Store.updateProduct(id, {
+      try {
+    const currentProduct = products.find(function (p) {
+        return String(p.id) === String(id);
+    });
+
+    const categoryIds = {
+        Electronics: 1,
+        Books: 2,
+        Bicycles: 3,
+        Calculators: 4,
+        Photography: 5,
+        Audio: 6
+    };
+
+    const productData = {
         name: document.getElementById('editItemName').value.trim(),
-        category: document.getElementById('editItemCategory').value,
+        category: {
+            id: categoryIds[document.getElementById('editItemCategory').value]
+        },
         availability: document.getElementById('editItemAvailability').value,
         pricePerDay: Number(document.getElementById('editItemPrice').value),
         deposit: Number(document.getElementById('editItemDeposit').value),
         location: document.getElementById('editItemLocation').value.trim(),
-        description: document.getElementById('editItemDescription').value.trim()
-      });
+        description: document.getElementById('editItemDescription').value.trim(),
+        owner: { id: 1 },
+        imageUrl: currentProduct ? currentProduct.image : ''
+    };
+
+    await window.CampusLoopAPI.updateProduct(id, productData);
+
+    closeEditModal();
+    SS.showToast('Listing updated successfully!');
+    await loadMyListings();
+
+} catch (error) {
+    console.error('Product update error:', error);
+    SS.showToast('Unable to update listing.', 'error');
+}
       closeEditModal();
       SS.showToast('Listing updated.');
       renderListings();
     });
 
-    document.getElementById('confirmDeleteBtn').addEventListener('click', function () {
-      if (!pendingDeleteId) return;
-      SS.Store.deleteProduct(pendingDeleteId);
-      closeDeleteModal();
-      SS.showToast('Listing deleted.');
-      renderListings();
-    });
+    document.getElementById('confirmDeleteBtn').addEventListener('click', async function () {
+    if (!pendingDeleteId) return;
+
+    try {
+        await window.CampusLoopAPI.deleteProduct(pendingDeleteId);
+
+        closeDeleteModal();
+        SS.showToast('Listing deleted successfully!');
+        await loadMyListings();
+
+    } catch (error) {
+        console.error('Product deletion error:', error);
+        SS.showToast('Unable to delete listing.', 'error');
+    }
+});
 
     function renderListings() {
       const q = searchInput.value.trim().toLowerCase();
       const cat = catFilter.value;
       const status = statusFilter.value;
 
-      const items = SS.Store.getMyListings().filter(function (p) {
+      const items = products.filter(function (p) {
         const matchQ = !q || p.name.toLowerCase().includes(q) || p.location.toLowerCase().includes(q);
         const matchCat = cat === 'all' || p.category === cat;
         const matchStatus = status === 'all' || p.availability === status;
@@ -284,18 +374,25 @@
 
       tbody.querySelectorAll('button[data-edit]').forEach(function (btn) {
         btn.addEventListener('click', function () {
-          const item = SS.Store.getProductById(btn.getAttribute('data-edit'));
-          if (item) openEditModal(item);
+          const item = products.find(function (p) {
+    return String(p.id) === btn.getAttribute('data-edit');
+});
+
+if (item) openEditModal(item);
         });
       });
 
       tbody.querySelectorAll('button[data-delete]').forEach(function (btn) {
         btn.addEventListener('click', function () {
-          const item = SS.Store.getProductById(btn.getAttribute('data-delete'));
-          if (!item) return;
-          pendingDeleteId = item.id;
-          document.getElementById('deleteItemNameLabel').textContent = item.name;
-          deleteModal.classList.add('open');
+          const item = products.find(function (p) {
+    return String(p.id) === btn.getAttribute('data-delete');
+});
+
+if (!item) return;
+
+pendingDeleteId = item.id;
+document.getElementById('deleteItemNameLabel').textContent = item.name;
+deleteModal.classList.add('open');
         });
       });
 
@@ -307,7 +404,7 @@
       el.addEventListener('change', renderListings);
     });
 
-    renderListings();
+    loadMyListings();
   }
 
   document.addEventListener('DOMContentLoaded', function () {

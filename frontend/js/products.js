@@ -44,6 +44,37 @@
     const sortEl = document.getElementById('filterSort');
     const gridEl = document.getElementById('productsGrid');
     const countEl = document.getElementById('resultsCount');
+    let products = [];
+    async function loadProducts() {
+    try {
+        const apiProducts = await window.CampusLoopAPI.getProducts();
+
+        products = apiProducts.map(function (p) {
+            return {
+                id: p.id,
+                name: p.name,
+                category: p.category ? p.category.name : '',
+                description: p.description || '',
+                pricePerDay: Number(p.pricePerDay || 0),
+                deposit: Number(p.deposit || 0),
+                availability: p.availability,
+                location: p.location || '',
+                image: p.imageUrl || '',
+                ownerId: p.owner ? p.owner.id : '',
+                ownerName: p.owner ? p.owner.fullName : '',
+                ownerCollege: p.owner ? p.owner.college : '',
+                createdAt: p.createdAt || ''
+            };
+        });
+        console.log('Products loaded from backend:', products);
+
+        renderCatalog();
+
+    } catch (error) {
+        console.error('Product loading error:', error);
+        gridEl.innerHTML = '<p>Unable to load products. Please check the backend.</p>';
+    }
+}
 
     const urlQuery = new URLSearchParams(window.location.search).get('q') || '';
     if (urlQuery) {
@@ -73,7 +104,7 @@
       const avail = availEl.value;
       const sortBy = sortEl.value;
 
-      let list = SS.Store.getProducts().filter(function (p) {
+      let list = products.filter(function (p) {
         const textMatch = !q ||
           p.name.toLowerCase().includes(q) ||
           p.category.toLowerCase().includes(q) ||
@@ -126,7 +157,7 @@
       el.addEventListener('change', renderCatalog);
     });
 
-    renderCatalog();
+    loadProducts();
   }
 
   /* ------------------------------------------------------------------------
@@ -139,7 +170,7 @@
     return d.toISOString().slice(0, 10);
   }
 
-  function initDetailsPage() {
+    async function initDetailsPage() {
     SS.initShell({ activePage: 'products', pageTitle: 'Product Details' });
 
     const rootEl = document.getElementById('productDetailRoot');
@@ -147,9 +178,29 @@
     const params = new URLSearchParams(window.location.search);
     const id = params.get('id');
 
-    const products = SS.Store.getProducts();
-    const product = (id && SS.Store.getProductById(id)) || products[0];
+    const apiProducts = await window.CampusLoopAPI.getProducts();
 
+const products = apiProducts.map(function (p) {
+    return {
+        id: p.id,
+        name: p.name,
+        category: p.category ? p.category.name : '',
+        description: p.description || '',
+        pricePerDay: Number(p.pricePerDay || 0),
+        deposit: Number(p.deposit || 0),
+        availability: p.availability,
+        location: p.location || '',
+        image: p.imageUrl || '',
+        ownerId: p.owner ? p.owner.id : '',
+        ownerName: p.owner ? p.owner.fullName : '',
+        ownerCollege: p.owner ? p.owner.college : '',
+        createdAt: p.createdAt || ''
+    };
+});
+
+const product = (id && products.find(function (p) {
+    return String(p.id) === id;
+})) || products[0];
     if (!product) {
       rootEl.innerHTML =
         '<div class="card empty-state">' +

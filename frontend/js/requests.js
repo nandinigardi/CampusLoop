@@ -7,6 +7,38 @@
 
   const SS = window.CampusLoop;
   let currentFilter = 'all';
+  let allRequests = [];
+
+async function loadRequests() {
+    try {
+        const apiRequests = await window.CampusLoopAPI.getRequestsByOwner(1);
+
+        allRequests = apiRequests.map(function (r) {
+            return {
+                id: r.id,
+                productId: r.product.id,
+                productName: r.product.name,
+                productImage: r.product.imageUrl || '',
+                requesterName: r.requester.fullName,
+                requesterCollege: r.requester.college,
+                requesterEmail: r.requester.email,
+                startDate: r.startDate,
+                endDate: r.endDate,
+                days: r.days,
+                amount: Number(r.amount),
+                note: r.note || '',
+                status: r.status
+            };
+        });
+
+        renderRequests();
+
+    } catch (error) {
+        console.error('Rental requests loading error:', error);
+        document.getElementById('requestsTableBody').innerHTML =
+            '<tr><td colspan="6">Unable to load rental requests.</td></tr>';
+    }
+}
 
   function updateTabCounts(requests) {
     document.getElementById('countReqAll').textContent = requests.length;
@@ -16,7 +48,7 @@
   }
 
   function renderRequests() {
-    const allRequests = SS.Store.getRequests();
+    // Use rental requests loaded from MySQL
     updateTabCounts(allRequests);
 
     const list = currentFilter === 'all'
@@ -76,14 +108,23 @@
     }).join('');
 
     tbody.querySelectorAll('button[data-action]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        const id = btn.getAttribute('data-id');
-        const nextStatus = btn.getAttribute('data-action') === 'accept' ? 'Accepted' : 'Rejected';
-        SS.Store.updateRequestStatus(id, nextStatus);
+      btn.addEventListener('click', async function () {
+    const id = btn.getAttribute('data-id');
+    const nextStatus = btn.getAttribute('data-action') === 'accept' ? 'Accepted' : 'Rejected';
+
+    try {
+        await window.CampusLoopAPI.updateRequestStatus(id, nextStatus);
+
         SS.updateSidebarBadges();
         SS.showToast('Request marked as ' + nextStatus + '.');
-        renderRequests();
-      });
+
+        await loadRequests();
+
+    } catch (error) {
+        console.error('Request status update error:', error);
+        SS.showToast('Unable to update request status.', 'error');
+    }
+});
     });
 
     SS.refreshIcons();
@@ -101,6 +142,6 @@
       });
     });
 
-    renderRequests();
+    loadRequests();
   });
 })();
