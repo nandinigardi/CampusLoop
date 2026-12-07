@@ -10,7 +10,7 @@
   let rentals= [];
   async function loadRentals() {
     try {
-        const apiRentals = await window.CampusLoopAPI.getRentalsByRenter(2);
+        const apiRentals = await window.CampusLoopAPI.getRentalsByRenter();
 
         rentals = apiRentals.map(function (r) {
             return {

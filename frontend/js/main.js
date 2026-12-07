@@ -491,7 +491,11 @@
   }
 
   function formatCurrency(val) {
-    return '$' + Number(val || 0).toLocaleString('en-US');
+    return new Intl.NumberFormat('en-IN', {
+      style: 'currency',
+      currency: 'INR',
+      maximumFractionDigits: 0
+    }).format(Number(val || 0));
   }
 
   function formatDate(isoStr) {
@@ -561,25 +565,76 @@
     { key: 'profile', label: 'My Profile', href: 'profile.html', icon: 'user' }
   ];
 
-  function updateSidebarBadges() {
-    const stats = Store.getStats();
-    const reqBadge = document.getElementById('sidebarPendingBadge');
-    if (reqBadge) {
-      reqBadge.textContent = stats.pendingRequests;
-      reqBadge.style.display = stats.pendingRequests > 0 ? 'inline-block' : 'none';
-    }
-    const notifBadge = document.getElementById('topbarNotifCount');
-    if (notifBadge) {
-      notifBadge.textContent = stats.pendingRequests;
-      notifBadge.style.display = stats.pendingRequests > 0 ? 'grid' : 'none';
+  let currentUser = null;
+
+  function renderNotifications(requests) {
+    const pending = requests.filter(function (request) {
+      return request.status === 'Pending';
+    });
+    const count = pending.length;
+
+    ['sidebarPendingBadge', 'topbarNotifCount'].forEach(function (id) {
+      const badge = document.getElementById(id);
+      if (badge) {
+        badge.textContent = count;
+        badge.style.display = count > 0
+          ? (id === 'sidebarPendingBadge' ? 'inline-block' : 'grid')
+          : 'none';
+      }
+    });
+
+    const list = document.querySelector('#notifMenu .dropdown-list');
+    if (!list) return;
+
+    list.innerHTML = count
+      ? pending.slice(0, 5).map(function (request) {
+          const product = request.product || {};
+          const requester = request.requester || {};
+          return (
+            '<a href="requests.html" class="notif-item">' +
+              '<div class="notif-icon teal"><i data-lucide="inbox" style="width:15px;height:15px;"></i></div>' +
+              '<div class="notif-text">' +
+                '<strong>' + escapeHtml(requester.fullName || 'A student') +
+                '</strong> requested <strong>' + escapeHtml(product.name || 'an item') + '</strong>' +
+                '<span class="notif-time">' + formatDate(request.startDate) + ' · ' +
+                formatCurrency(request.amount) + '</span>' +
+              '</div>' +
+            '</a>'
+          );
+        }).join('')
+      : '<div class="notif-item"><div class="notif-text" style="color:var(--muted);">No pending requests right now.</div></div>';
+
+    refreshIcons();
+  }
+
+  async function refreshNotifications() {
+    const list = document.querySelector('#notifMenu .dropdown-list');
+    if (!list) return;
+
+    try {
+      const requests = await window.CampusLoopAPI.getRequestsByOwner();
+      if (!Array.isArray(requests)) {
+        throw new Error('Notifications API returned an invalid response.');
+      }
+      renderNotifications(requests);
+    } catch (error) {
+      console.error('Notification loading error:', error);
+      ['sidebarPendingBadge', 'topbarNotifCount'].forEach(function (id) {
+        const badge = document.getElementById(id);
+        if (badge) badge.style.display = 'none';
+      });
+      list.innerHTML =
+        '<div class="notif-item"><div class="notif-text" style="color:var(--muted);">' +
+        'Unable to load notifications. Check the backend connection.</div></div>';
     }
   }
 
-  function initShell(options) {
+  function updateSidebarBadges() {
+    refreshNotifications();
+  }
+
+  function renderShell(options, profile) {
     const opts = options || {};
-    const profile = Store.getProfile();
-    const stats = Store.getStats();
-    const requests = Store.getRequests();
     const initials = getInitials(profile.name);
 
     // Restore sidebar collapsed state
@@ -593,8 +648,7 @@
         const activeClass = opts.activePage === item.key ? ' active' : '';
         let badgeHtml = '';
         if (item.badgeKey === 'pendingRequests') {
-          const display = stats.pendingRequests > 0 ? 'inline-block' : 'none';
-          badgeHtml = '<span id="sidebarPendingBadge" class="nav-badge" style="display:' + display + ';">' + stats.pendingRequests + '</span>';
+          badgeHtml = '<span id="sidebarPendingBadge" class="nav-badge" style="display:none;">0</span>';
         }
         return (
           '<a href="' + item.href + '" class="nav-link' + activeClass + '" title="' + item.label + '">' +
@@ -621,7 +675,7 @@
           '<div class="sidebar-user-avatar">' + escapeHtml(initials) + '</div>' +
           '<div class="sidebar-user-info">' +
             '<span class="sidebar-user-name">' + escapeHtml(profile.name) + '</span>' +
-            '<span class="sidebar-user-role">' + escapeHtml(profile.college) + '</span>' +
+            '<span class="sidebar-user-role">' + escapeHtml(profile.college || profile.email || 'CampusLoop Student') + '</span>' +
           '</div>' +
         '</div>';
     }
@@ -640,21 +694,6 @@
 
     const topbarEl = document.getElementById('appTopbar');
     if (topbarEl) {
-      const pendingList = requests.filter(function (r) { return r.status === 'Pending'; });
-      const notifHtml = pendingList.length
-        ? pendingList.map(function (r) {
-            return (
-              '<a href="requests.html" class="notif-item">' +
-                '<div class="notif-icon teal"><i data-lucide="inbox" style="width:15px;height:15px;"></i></div>' +
-                '<div class="notif-text">' +
-                  '<strong>' + escapeHtml(r.requesterName) + '</strong> requested <strong>' + escapeHtml(r.productName) + '</strong>' +
-                  '<span class="notif-time">' + formatDate(r.startDate) + ' · ' + formatCurrency(r.amount) + '</span>' +
-                '</div>' +
-              '</a>'
-            );
-          }).join('')
-        : '<div class="notif-item"><div class="notif-text" style="color:var(--muted);">No pending requests right now.</div></div>';
-
       const currentQuery = new URLSearchParams(window.location.search).get('q') || '';
 
       topbarEl.innerHTML =
@@ -677,14 +716,14 @@
           '<div class="dropdown-wrap">' +
             '<button type="button" class="icon-btn" id="notifTrigger" aria-label="Notifications">' +
               '<i data-lucide="bell"></i>' +
-              '<span id="topbarNotifCount" class="notif-dot" style="display:' + (stats.pendingRequests > 0 ? 'grid' : 'none') + ';">' + stats.pendingRequests + '</span>' +
+              '<span id="topbarNotifCount" class="notif-dot" style="display:none;">0</span>' +
             '</button>' +
             '<div class="dropdown-menu notif-menu" id="notifMenu">' +
               '<div class="dropdown-header">' +
                 '<span>Notifications</span>' +
                 '<a href="requests.html" style="font-size:0.76rem;color:var(--secondary);">View all</a>' +
               '</div>' +
-              '<div class="dropdown-list">' + notifHtml + '</div>' +
+              '<div class="dropdown-list"><div class="notif-item"><div class="notif-text" style="color:var(--muted);">Loading notifications...</div></div></div>' +
             '</div>' +
           '</div>' +
           '<div class="dropdown-wrap">' +
@@ -692,7 +731,7 @@
               '<span class="avatar-sm">' + escapeHtml(initials) + '</span>' +
               '<span class="profile-trigger-meta">' +
                 '<span class="profile-trigger-name">' + escapeHtml(profile.name) + '</span>' +
-                '<span class="profile-trigger-sub">Student Demo</span>' +
+                '<span class="profile-trigger-sub">' + escapeHtml(profile.college || profile.email || 'CampusLoop Student') + '</span>' +
               '</span>' +
               '<i data-lucide="chevron-down" style="width:14px;height:14px;color:var(--muted);"></i>' +
             '</button>' +
@@ -702,6 +741,7 @@
               '<a href="my-rentals.html" class="dropdown-item"><i data-lucide="calendar-check"></i> My Rentals</a>' +
               '<div class="dropdown-divider"></div>' +
               '<a href="add-product.html" class="dropdown-item"><i data-lucide="plus-circle"></i> Add New Item</a>' +
+              '<button type="button" class="dropdown-item auth-logout-button" id="logoutButton"><i data-lucide="log-out"></i> Sign out</button>' +
             '</div>' +
           '</div>' +
         '</div>';
@@ -769,17 +809,65 @@
         });
       }
 
+      const logoutButton = document.getElementById('logoutButton');
+      if (logoutButton) {
+        logoutButton.addEventListener('click', async function () {
+          logoutButton.disabled = true;
+          try {
+            await window.CampusLoopAPI.logout();
+            window.location.replace('auth.html');
+          } catch (error) {
+            console.error('Sign-out error:', error);
+            showToast('Unable to sign out. Please try again.', 'error');
+            logoutButton.disabled = false;
+          }
+        });
+      }
+
       document.addEventListener('click', function () {
         closeMenus();
       });
     }
 
+    if (opts.activePage === 'dashboard') {
+      const welcome = document.querySelector('.page-heading');
+      if (welcome) {
+        welcome.textContent = 'Welcome, ' + String(profile.name).trim().split(/\s+/)[0];
+      }
+    }
+
     refreshIcons();
+    refreshNotifications();
+  }
+
+  function initShell(options) {
+    document.body.classList.add('auth-checking');
+    window.CampusLoopAPI.getCurrentUser().then(function (user) {
+      currentUser = user;
+      const createdAt = user.createdAt ? new Date(user.createdAt) : null;
+      const profile = {
+        id: user.id,
+        name: user.fullName || 'CampusLoop Student',
+        email: user.email || '',
+        college: user.college || '',
+        phone: user.phone || '',
+        location: user.location || '',
+        memberSince: createdAt && !isNaN(createdAt.getTime())
+          ? createdAt.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+          : ''
+      };
+      document.body.classList.remove('auth-checking');
+      renderShell(options, profile);
+    }).catch(function (error) {
+      console.error('Authentication check failed:', error);
+      window.location.replace('auth.html');
+    });
   }
 
   window.CampusLoop = {
     Store: Store,
     initShell: initShell,
+    getCurrentUser: function () { return currentUser; },
     updateSidebarBadges: updateSidebarBadges,
     escapeHtml: escapeHtml,
     getInitials: getInitials,

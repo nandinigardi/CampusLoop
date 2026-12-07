@@ -8,4 +8,6 @@ import com.campusloop.campusloop.entity.Student;
 @Repository
 public interface StudentRepository extends JpaRepository<Student, Long> {
 
+    java.util.Optional<Student> findByEmailIgnoreCase(String email);
+
 }

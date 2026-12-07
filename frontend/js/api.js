@@ -2,168 +2,170 @@
     'use strict';
 
     const API_BASE_URL = 'http://localhost:8080/api';
+    let csrfToken = null;
+
+    async function getCsrfToken() {
+        const response = await fetch(API_BASE_URL + '/auth/csrf', {
+            credentials: 'include',
+            cache: 'no-store'
+        });
+        if (!response.ok) {
+            throw new Error('Unable to initialize a secure session.');
+        }
+        const data = await response.json();
+        csrfToken = data.token;
+        return csrfToken;
+    }
+
+    async function request(path, options) {
+        const settings = Object.assign({}, options || {});
+        const method = (settings.method || 'GET').toUpperCase();
+        const headers = new Headers(settings.headers || {});
+        settings.credentials = 'include';
+        settings.cache = 'no-store';
+
+        if (settings.body && !(settings.body instanceof FormData)) {
+            headers.set('Content-Type', 'application/json');
+        }
+        if (method !== 'GET' && method !== 'HEAD' && method !== 'OPTIONS') {
+            headers.set('X-XSRF-TOKEN', await getCsrfToken());
+        }
+
+        settings.headers = headers;
+        const response = await fetch(API_BASE_URL + path, settings);
+        if (!response.ok) {
+            const body = await response.text();
+            let message = 'Request failed.';
+            if (body) {
+                try {
+                    const errorBody = JSON.parse(body);
+                    message = errorBody.message || errorBody.detail ||
+                        errorBody.title || message;
+                } catch (error) {
+                    message = body;
+                }
+            }
+            const requestError = new Error(message);
+            requestError.status = response.status;
+            throw requestError;
+        }
+
+        if (response.status === 204) return null;
+        const contentType = response.headers.get('content-type') || '';
+        return contentType.includes('application/json')
+            ? response.json()
+            : response.text();
+    }
 
     window.CampusLoopAPI = {
-
-        // Fetch all products
-        async getProducts() {
-            const response = await fetch(API_BASE_URL + '/products');
-
-            if (!response.ok) {
-                throw new Error('Unable to fetch products');
-            }
-
-            return await response.json();
-        },
-
-        // Save a new product
-        async createProduct(productData) {
-            const response = await fetch(API_BASE_URL + '/products', {
+        register(data) {
+            return request('/auth/register', {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(productData)
+                body: JSON.stringify(data)
             });
-
-            if (!response.ok) {
-                const message = await response.text();
-                throw new Error(message || 'Unable to create product');
-            }
-
-            return await response.json();
-       },
-
-        // Update an existing product
-        async updateProduct(id, productData) {
-            const response = await fetch(API_BASE_URL + '/products/' + id, {
-                method: 'PUT',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(productData)
-            });
-
-            if (!response.ok) {
-                const message = await response.text();
-                throw new Error(message || 'Unable to update product');
-            }
-
-            return await response.json();
         },
-        
-// Delete an existing product
-async deleteProduct(id) {
-    const response = await fetch(API_BASE_URL + '/products/' + id, {
-        method: 'DELETE'
-    });
 
-    if (!response.ok) {
-        const message = await response.text();
-        throw new Error(message || 'Unable to delete product');
-    }
+        login(email, password) {
+            return request('/auth/login', {
+                method: 'POST',
+                body: JSON.stringify({ email: email, password: password })
+            });
+        },
 
-    return await response.text();
-},
-// Fetch requests received by an owner
-async getRequestsByOwner(ownerId) {
-    const response = await fetch(
-        API_BASE_URL + '/requests/owner/' + ownerId
-    );
+        getCurrentUser() {
+            return request('/auth/me');
+        },
 
-    if (!response.ok) {
-        throw new Error('Unable to fetch rental requests');
-    }
+        logout() {
+            return request('/auth/logout', { method: 'POST' });
+        },
 
-    return await response.json();
-},
+        changePassword(currentPassword, newPassword) {
+            return request('/auth/password', {
+                method: 'PUT',
+                body: JSON.stringify({
+                    currentPassword: currentPassword,
+                    newPassword: newPassword
+                })
+            });
+        },
 
-// Update rental request status
-async updateRequestStatus(id, status) {
-    const response = await fetch(
-        API_BASE_URL + '/requests/' + id + '/status?status=' + status,
-        {
-            method: 'PUT'
+        getProducts() {
+            return request('/products');
+        },
+
+        getMyProducts() {
+            return request('/products/mine');
+        },
+
+        createProduct(data) {
+            return request('/products', {
+                method: 'POST',
+                body: JSON.stringify(data)
+            });
+        },
+
+        updateProduct(id, data) {
+            return request('/products/' + encodeURIComponent(id), {
+                method: 'PUT',
+                body: JSON.stringify(data)
+            });
+        },
+
+        deleteProduct(id) {
+            return request('/products/' + encodeURIComponent(id), {
+                method: 'DELETE'
+            });
+        },
+
+        getRequestsByOwner() {
+            return request('/requests/owner');
+        },
+
+        getRequestsByRequester() {
+            return request('/requests/requester');
+        },
+
+        createRequest(data) {
+            return request('/requests', {
+                method: 'POST',
+                body: JSON.stringify(data)
+            });
+        },
+
+        updateRequestStatus(id, status) {
+            return request(
+                '/requests/' + encodeURIComponent(id) + '/status?status=' +
+                    encodeURIComponent(status),
+                { method: 'PUT' }
+            );
+        },
+
+        getRentalsByRenter() {
+            return request('/rentals/renter');
+        },
+
+        getRentalsByOwner() {
+            return request('/rentals/owner');
+        },
+
+        updateRentalStatus(id, status) {
+            return request(
+                '/rentals/' + encodeURIComponent(id) + '/status?status=' +
+                    encodeURIComponent(status),
+                { method: 'PUT' }
+            );
+        },
+
+        getStudent() {
+            return request('/students/me');
+        },
+
+        updateStudent(data) {
+            return request('/students/me', {
+                method: 'PUT',
+                body: JSON.stringify(data)
+            });
         }
-    );
-
-    if (!response.ok) {
-        throw new Error('Unable to update request status');
-    }
-
-    return await response.json();
-},
-// Fetch rentals of a student
-async getRentalsByRenter(renterId) {
-    const response = await fetch(
-        API_BASE_URL + '/rentals/renter/' + renterId
-    );
-
-    if (!response.ok) {
-        throw new Error('Unable to fetch rentals');
-    }
-
-    return await response.json();
-},
-
-// Update rental status
-async updateRentalStatus(id, status) {
-    const response = await fetch(
-        API_BASE_URL + '/rentals/' + id + '/status?status=' + status,
-        {
-            method: 'PUT'
-        }
-    );
-
-    if (!response.ok) {
-        throw new Error('Unable to update rental status');
-    }
-
-    return await response.json();
-},
-// Fetch student details
-async getStudentById(id) {
-    const response = await fetch(
-        API_BASE_URL + '/students/' + id
-    );
-
-    if (!response.ok) {
-        throw new Error('Unable to fetch student details');
-    }
-
-    return await response.json();
-},
-// Update student profile
-async updateStudent(id, studentData) {
-    const response = await fetch(
-        API_BASE_URL + '/students/' + id,
-        {
-            method: 'PUT',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(studentData)
-        }
-    );
-
-    if (!response.ok) {
-        throw new Error('Unable to update student profile');
-    }
-
-    return await response.json();
-},
-// Fetch rentals by owner
-async getRentalsByOwner(ownerId) {
-    const response = await fetch(
-        API_BASE_URL + '/rentals/owner/' + ownerId
-    );
-
-    if (!response.ok) {
-        throw new Error('Unable to fetch owner rentals');
-    }
-
-    return await response.json();
-},
     };
-
 })();

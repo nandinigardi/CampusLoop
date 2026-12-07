@@ -6,48 +6,24 @@
   'use strict';
 
   const SS = window.CampusLoop;
-  const OWNER_ID = 1;
   let activityChartInstance = null;
   let dashboardData = null;
 
-  function getDashboardData() {
-    return Promise.all([
-      window.CampusLoopAPI.getProducts(),
-      window.CampusLoopAPI.getRequestsByOwner(OWNER_ID),
-      window.CampusLoopAPI.getRentalsByOwner(OWNER_ID)
-    ]).then(function (results) {
-      if (!results.every(Array.isArray)) {
-        throw new Error('Dashboard API returned an invalid response.');
-      }
-
-      return {
-        source: 'live',
-        products: results[0],
-        requests: results[1],
-        rentals: results[2]
-      };
-    }).catch(function (error) {
-      console.error('Dashboard API unavailable; using demo data:', error);
-      SS.showToast(
-        'Backend unavailable — showing demo data. Start the CampusLoop backend on port 8080 for live data.',
-        'error'
-      );
-
-      return {
-        source: 'demo',
-        products: SS.Store.getProducts(),
-        requests: SS.Store.getRequests(),
-        rentals: SS.Store.getRentals()
-      };
-    });
-  }
-
-  function isCurrentOwner(product) {
-    if (dashboardData.source === 'demo') {
-      return product.ownerId === 'user_me';
+  async function getDashboardData() {
+    const results = await Promise.all([
+      window.CampusLoopAPI.getMyProducts(),
+      window.CampusLoopAPI.getRequestsByOwner(),
+      window.CampusLoopAPI.getRentalsByOwner()
+    ]);
+    if (!results.every(Array.isArray)) {
+      throw new Error('Dashboard API returned an invalid response.');
     }
 
-    return product.owner && String(product.owner.id) === String(OWNER_ID);
+    return {
+      products: results[0],
+      requests: results[1],
+      rentals: results[2]
+    };
   }
 
   function getProductName(product) {
@@ -101,49 +77,11 @@
 
   function setDataSource() {
     const source = document.getElementById('dashboardDataSource');
-    if (source) {
-      source.textContent = dashboardData.source === 'live'
-        ? 'Live database data'
-        : 'Demo data · backend unavailable';
-    }
-  }
-
-  function updateShellNotifications(pendingRequests) {
-    const count = pendingRequests.length;
-    ['sidebarPendingBadge', 'topbarNotifCount'].forEach(function (id) {
-      const badge = document.getElementById(id);
-      if (badge) {
-        badge.textContent = count;
-        badge.style.display = count > 0
-          ? (id === 'sidebarPendingBadge' ? 'inline-block' : 'grid')
-          : 'none';
-      }
-    });
-
-    const list = document.querySelector('#notifMenu .dropdown-list');
-    if (!list) return;
-
-    list.innerHTML = count
-      ? pendingRequests.slice(0, 5).map(function (request) {
-          return (
-            '<a href="requests.html" class="notif-item">' +
-              '<div class="notif-icon teal"><i data-lucide="inbox" style="width:15px;height:15px;"></i></div>' +
-              '<div class="notif-text">' +
-                '<strong>' + SS.escapeHtml(request.requesterName) + '</strong> requested <strong>' +
-                SS.escapeHtml(request.productName) + '</strong>' +
-                '<span class="notif-time">' + SS.formatDate(request.startDate) + ' · ' +
-                SS.formatCurrency(request.amount) + '</span>' +
-              '</div>' +
-            '</a>'
-          );
-        }).join('')
-      : '<div class="notif-item"><div class="notif-text" style="color:var(--muted);">No pending requests right now.</div></div>';
-
-    SS.refreshIcons();
+    if (source) source.textContent = 'Live account data';
   }
 
   function renderSummary() {
-    const myListings = dashboardData.products.filter(isCurrentOwner);
+    const myListings = dashboardData.products;
     const availableCount = myListings.filter(function (product) {
       return product.availability === 'Available';
     }).length;
@@ -160,18 +98,13 @@
       .reduce(function (total, rental) {
         return total + Number(rental.totalCost || 0);
       }, 0);
-    const totalEarnings = dashboardData.source === 'demo'
-      ? SS.Store.getStats().totalEarnings
-      : completedEarnings;
-
     document.getElementById('statListed').textContent = myListings.length;
     document.getElementById('statListedMeta').textContent =
       availableCount + ' currently available';
     document.getElementById('statActive').textContent = activeRentals;
     document.getElementById('statPending').textContent = pendingRequests.length;
-    document.getElementById('statEarnings').textContent = SS.formatCurrency(totalEarnings);
+    document.getElementById('statEarnings').textContent = SS.formatCurrency(completedEarnings);
 
-    updateShellNotifications(pendingRequests.map(getRequestDetails));
   }
 
   function renderPendingRequests() {
@@ -221,13 +154,10 @@
         const status = action === 'accept' ? 'Accepted' : 'Rejected';
 
         try {
-          if (dashboardData.source === 'demo') {
-            SS.Store.updateRequestStatus(id, status);
-          } else {
-            await window.CampusLoopAPI.updateRequestStatus(id, status);
-          }
+          await window.CampusLoopAPI.updateRequestStatus(id, status);
 
           SS.showToast('Rental request ' + status.toLowerCase() + '.');
+          SS.updateSidebarBadges();
           await refreshDashboard();
         } catch (error) {
           console.error('Dashboard request update error:', error);
@@ -280,7 +210,6 @@
   function renderRecentProducts() {
     const container = document.getElementById('recentProductsList');
     const products = dashboardData.products
-      .filter(isCurrentOwner)
       .sort(function (a, b) {
         return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
       })
@@ -397,13 +326,24 @@
   }
 
   async function refreshDashboard() {
-    dashboardData = await getDashboardData();
-    setDataSource();
-    renderSummary();
-    renderPendingRequests();
-    renderRecentActivity();
-    renderRecentProducts();
-    renderChart();
+    try {
+      dashboardData = await getDashboardData();
+      setDataSource();
+      renderSummary();
+      renderPendingRequests();
+      renderRecentActivity();
+      renderRecentProducts();
+      renderChart();
+    } catch (error) {
+      console.error('Dashboard loading error:', error);
+      SS.showToast('Unable to load your dashboard. Check the backend connection.', 'error');
+      document.getElementById('dashboardPendingList').innerHTML =
+        '<div class="empty-state"><h3>Dashboard unavailable</h3><p>We could not load your account data. Please refresh and try again.</p></div>';
+      document.getElementById('recentActivityBody').innerHTML =
+        '<tr><td colspan="4" style="text-align:center;padding:24px;">Unable to load account activity.</td></tr>';
+      document.getElementById('recentProductsList').innerHTML =
+        '<p>Unable to load your listings.</p>';
+    }
   }
 
   document.addEventListener('DOMContentLoaded', function () {

@@ -1,6 +1,7 @@
 package com.campusloop.campusloop.entity;
 
 import jakarta.persistence.*;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.time.LocalDateTime;
 
 @Entity
@@ -15,10 +16,16 @@ public class Student {
     private String fullName;
 
     @Column(nullable = false, unique = true)
+    @JsonIgnore
     private String email;
+
+    @JsonIgnore
+    @Column(name = "password_hash", length = 100)
+    private String passwordHash;
 
     private String college;
 
+    @JsonIgnore
     private String phone;
 
     private String location;
@@ -56,6 +63,14 @@ public class Student {
 
     public void setEmail(String email) {
         this.email = email;
+    }
+
+    public String getPasswordHash() {
+        return passwordHash;
+    }
+
+    public void setPasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
     }
 
     public String getCollege() {

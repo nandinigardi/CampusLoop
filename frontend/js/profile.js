@@ -1,5 +1,5 @@
-﻿/* ==========================================================================
-   CampusLoop — Profile Page Controller (Demo Mode Only)
+/* ==========================================================================
+   CampusLoop — Profile Page Controller
    ========================================================================== */
 
 (function () {
@@ -19,7 +19,8 @@
     document.getElementById('summaryEmail').textContent = profile.email;
     document.getElementById('summaryPhone').textContent = profile.phone;
     document.getElementById('summaryLocation').textContent = profile.location;
-    document.getElementById('summaryMemberSince').textContent = 'Member since ' + (profile.memberSince || 'August 2025');
+    document.getElementById('summaryMemberSince').textContent =
+      'Member since ' + (profile.memberSince || 'Recently joined');
 
     document.getElementById('profName').value = profile.name;
     document.getElementById('profEmail').value = profile.email;
@@ -29,15 +30,18 @@
   }
   async function loadProfile() {
     try {
-        const student = await window.CampusLoopAPI.getStudentById(1);
+        const student = await window.CampusLoopAPI.getStudent();
 
+        const createdAt = student.createdAt ? new Date(student.createdAt) : null;
         currentProfile = {
             name: student.fullName,
             email: student.email,
             college: student.college,
             phone: student.phone,
             location: student.location,
-            memberSince: student.createdAt
+            memberSince: createdAt && !isNaN(createdAt.getTime())
+              ? createdAt.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+              : ''
         };
 
         populateProfile();
@@ -79,6 +83,9 @@
     const toggleBtn = document.getElementById('editProfileToggleBtn');
     const cancelBtn = document.getElementById('cancelProfileBtn');
     const form = document.getElementById('profileForm');
+    const passwordForm = document.getElementById('passwordChangeForm');
+    const passwordError = document.getElementById('passwordChangeError');
+    const changePasswordButton = document.getElementById('changePasswordButton');
 
     toggleBtn.addEventListener('click', function () {
       setEditMode(!isEditing);
@@ -120,7 +127,7 @@
       }
 
       try {
-    await window.CampusLoopAPI.updateStudent(1, {
+    await window.CampusLoopAPI.updateStudent({
         fullName: name,
         email: email,
         college: college,
@@ -147,6 +154,33 @@
       populateProfile();
       SS.initShell({ activePage: 'profile', pageTitle: 'My Profile' });
       SS.showToast('Profile information updated.');
+    });
+
+    passwordForm.addEventListener('submit', async function (event) {
+      event.preventDefault();
+      passwordError.textContent = '';
+
+      const currentPassword = document.getElementById('currentPassword').value;
+      const newPassword = document.getElementById('newPassword').value;
+      const confirmNewPassword = document.getElementById('confirmNewPassword').value;
+      if (newPassword !== confirmNewPassword) {
+        passwordError.textContent = 'The new passwords do not match.';
+        return;
+      }
+
+      changePasswordButton.disabled = true;
+      changePasswordButton.querySelector('span').textContent = 'Updating...';
+      try {
+        await window.CampusLoopAPI.changePassword(currentPassword, newPassword);
+        passwordForm.reset();
+        SS.showToast('Your password has been updated.');
+      } catch (error) {
+        console.error('Password change error:', error);
+        passwordError.textContent = error.message || 'Unable to update your password.';
+      } finally {
+        changePasswordButton.disabled = false;
+        changePasswordButton.querySelector('span').textContent = 'Update Password';
+      }
     });
   });
 })();

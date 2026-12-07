@@ -6,6 +6,7 @@
   'use strict';
 
   const SS = window.CampusLoop;
+  let signedInUserId = null;
 
   function buildProductCardHtml(p) {
     return (
@@ -20,7 +21,8 @@
             '<span class="product-location"><i data-lucide="map-pin"></i>' + SS.escapeHtml(p.location) + '</span>' +
           '</div>' +
           '<h3 class="product-title">' + SS.escapeHtml(p.name) + '</h3>' +
-          '<div class="product-owner">Listed by ' + SS.escapeHtml(p.ownerName) + (p.ownerId === 'user_me' ? ' (You)' : '') + '</div>' +
+          '<div class="product-owner">Listed by ' + SS.escapeHtml(p.ownerName) +
+            (String(p.ownerId) === String(signedInUserId) ? ' (You)' : '') + '</div>' +
           '<div class="product-footer">' +
             '<div class="product-price">' + SS.formatCurrency(p.pricePerDay) + ' <span>/ day</span></div>' +
             '<a href="product-details.html?id=' + encodeURIComponent(p.id) + '" class="btn btn-sm btn-primary">' +
@@ -47,7 +49,12 @@
     let products = [];
     async function loadProducts() {
     try {
-        const apiProducts = await window.CampusLoopAPI.getProducts();
+        const results = await Promise.all([
+          window.CampusLoopAPI.getProducts(),
+          window.CampusLoopAPI.getCurrentUser()
+        ]);
+        const apiProducts = results[0];
+        signedInUserId = results[1].id;
 
         products = apiProducts.map(function (p) {
             return {
@@ -91,9 +98,9 @@
     });
 
     function matchesPrice(price, range) {
-      if (range === 'under5') return price < 5;
-      if (range === '5to10') return price >= 5 && price <= 10;
-      if (range === 'over10') return price > 10;
+      if (range === 'under500') return price < 500;
+      if (range === '500to1000') return price >= 500 && price <= 1000;
+      if (range === 'over1000') return price > 1000;
       return true;
     }
 
@@ -178,7 +185,12 @@
     const params = new URLSearchParams(window.location.search);
     const id = params.get('id');
 
-    const apiProducts = await window.CampusLoopAPI.getProducts();
+    const results = await Promise.all([
+      window.CampusLoopAPI.getProducts(),
+      window.CampusLoopAPI.getCurrentUser()
+    ]);
+    const apiProducts = results[0];
+    signedInUserId = results[1].id;
 
 const products = apiProducts.map(function (p) {
     return {
@@ -213,7 +225,7 @@ const product = (id && products.find(function (p) {
       return;
     }
 
-    const isOwner = product.ownerId === 'user_me';
+    const isOwner = String(product.ownerId) === String(signedInUserId);
     const isAvailable = product.availability === 'Available';
     const defaultStart = toIsoDate(1);
     const defaultEnd = toIsoDate(4);
@@ -259,7 +271,7 @@ const product = (id && products.find(function (p) {
                   SS.escapeHtml(product.ownerName) + (isOwner ? ' (Your Listing)' : '') +
                 '</div>' +
                 '<div style="font-size:0.78rem;color:var(--muted);">' +
-                  SS.escapeHtml(product.ownerCollege || 'Campus Student') + ' · ★ ' + (product.ownerRating || 4.8) + ' (' + (product.ownerRentals || 5) + ' rentals)' +
+                  SS.escapeHtml(product.ownerCollege || 'Campus Student') +
                 '</div>' +
               '</div>' +
             '</div>' +
@@ -316,7 +328,7 @@ const product = (id && products.find(function (p) {
       const days = SS.daysBetween(startInput.value, endInput.value);
       if (days <= 0) {
         breakdownLabel.textContent = 'Select a valid end date after start date';
-        subtotalEl.textContent = '$0';
+        subtotalEl.textContent = SS.formatCurrency(0);
         totalEl.textContent = SS.formatCurrency(product.deposit);
         return 0;
       }
@@ -333,7 +345,7 @@ const product = (id && products.find(function (p) {
     endInput.addEventListener('change', updateCostEstimate);
 
     if (formEl && !isOwner) {
-      formEl.addEventListener('submit', function (e) {
+      formEl.addEventListener('submit', async function (e) {
         e.preventDefault();
         if (!isAvailable) return;
         const days = updateCostEstimate();
@@ -342,29 +354,23 @@ const product = (id && products.find(function (p) {
           return;
         }
 
-        const totalCost = days * Number(product.pricePerDay);
-        SS.Store.addRental({
-          productId: product.id,
-          productName: product.name,
-          productImage: product.image,
-          category: product.category,
-          ownerName: product.ownerName,
-          location: product.location,
-          startDate: startInput.value,
-          endDate: endInput.value,
-          days: days,
-          pricePerDay: product.pricePerDay,
-          totalCost: totalCost,
-          deposit: product.deposit,
-          status: 'Upcoming'
-        });
-
-        SS.showToast('Rental request submitted! Added to My Rentals.');
         const btn = document.getElementById('requestRentalBtn');
-        if (btn) {
-          btn.disabled = true;
-          btn.innerHTML = '<i data-lucide="check"></i> Request Sent — View in My Rentals';
-          SS.refreshIcons();
+        if (btn) btn.disabled = true;
+        try {
+          await window.CampusLoopAPI.createRequest({
+            product: { id: product.id },
+            startDate: startInput.value,
+            endDate: endInput.value
+          });
+          SS.showToast('Rental request sent to the listing owner.');
+          if (btn) {
+            btn.innerHTML = '<i data-lucide="check"></i> Request Sent';
+            SS.refreshIcons();
+          }
+        } catch (error) {
+          console.error('Rental request submission error:', error);
+          errorEl.textContent = error.message || 'Unable to send your rental request.';
+          if (btn) btn.disabled = false;
         }
       });
     }

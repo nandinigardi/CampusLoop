@@ -36,10 +36,11 @@
     const previewBox = document.getElementById('imagePreviewBox');
     const resetBtn = document.getElementById('resetAddFormBtn');
 
-    const profile = SS.Store.getProfile();
-    if (profile && profile.location) {
-      locEl.value = profile.location;
-    }
+    window.CampusLoopAPI.getStudent().then(function (profile) {
+      if (profile.location && !locEl.value) locEl.value = profile.location;
+    }).catch(function (error) {
+      console.error('Profile prefill error:', error);
+    });
 
     let uploadedDataUrl = '';
 
@@ -130,9 +131,9 @@
       const validCat = setError(catEl, 'errItemCategory', catEl.value ? '' : 'Please select a category.');
       const validDesc = setError(descEl, 'errItemDescription', descEl.value.trim().length >= 12 ? '' : 'Provide a short description (at least 12 characters).');
       const priceVal = Number(priceEl.value);
-      const validPrice = setError(priceEl, 'errItemPrice', priceEl.value !== '' && priceVal > 0 ? '' : 'Enter a valid daily rental price greater than $0.');
+      const validPrice = setError(priceEl, 'errItemPrice', priceEl.value !== '' && priceVal > 0 ? '' : 'Enter a valid daily rental price greater than ₹0.');
       const depVal = Number(depositEl.value);
-      const validDeposit = setError(depositEl, 'errItemDeposit', depositEl.value !== '' && depVal >= 0 ? '' : 'Enter a valid security deposit ($0 or higher).');
+      const validDeposit = setError(depositEl, 'errItemDeposit', depositEl.value !== '' && depVal >= 0 ? '' : 'Enter a valid security deposit (₹0 or higher).');
       const validLoc = setError(locEl, 'errItemLocation', locEl.value.trim().length >= 3 ? '' : 'Enter a campus pickup location.');
 
       if (!validName || !validCat || !validDesc || !validPrice || !validDeposit || !validLoc) {
@@ -161,10 +162,6 @@
         availability: availEl.value,
         location: locEl.value.trim(),
         imageUrl: ''
-        ,
-        owner: {
-            id: 1
-        }
     };
 
     await window.CampusLoopAPI.createProduct(productData);
@@ -203,12 +200,9 @@
 
 async function loadMyListings() {
     try {
-        const apiProducts = await window.CampusLoopAPI.getProducts();
+        const apiProducts = await window.CampusLoopAPI.getMyProducts();
 
         products = apiProducts
-            .filter(function (p) {
-                return p.owner && p.owner.id === 1;
-            })
             .map(function (p) {
                 return {
                     id: p.id,
@@ -281,7 +275,6 @@ async function loadMyListings() {
         deposit: Number(document.getElementById('editItemDeposit').value),
         location: document.getElementById('editItemLocation').value.trim(),
         description: document.getElementById('editItemDescription').value.trim(),
-        owner: { id: 1 },
         imageUrl: currentProduct ? currentProduct.image : ''
     };
 
@@ -295,9 +288,6 @@ async function loadMyListings() {
     console.error('Product update error:', error);
     SS.showToast('Unable to update listing.', 'error');
 }
-      closeEditModal();
-      SS.showToast('Listing updated.');
-      renderListings();
     });
 
     document.getElementById('confirmDeleteBtn').addEventListener('click', async function () {

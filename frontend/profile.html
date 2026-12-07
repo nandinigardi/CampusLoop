@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=8">
   <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body data-page="profile">
@@ -22,7 +22,7 @@
         <section class="page-header">
           <div>
             <h2 class="page-heading">My Profile</h2>
-            <p class="page-subtitle">Student profile details used for campus pickups and rental listings (demo mode).</p>
+            <p class="page-subtitle">Manage your campus account and personal details.</p>
           </div>
           <div class="page-actions">
             <button type="button" id="editProfileToggleBtn" class="btn btn-primary">
@@ -40,7 +40,7 @@
               <h3 id="summaryName" style="margin:0 0 4px;font-size:1.15rem;font-weight:700;color:var(--primary);">Aarav Mehta</h3>
               <div id="summaryCollege" style="font-size:0.85rem;color:var(--muted);">State Institute of Technology</div>
               <div style="margin-top:10px;">
-                <span class="badge badge-available">Campus Demo Profile</span>
+                <span class="badge badge-available">CampusLoop Account</span>
               </div>
 
               <div class="info-list">
@@ -118,13 +118,51 @@
             </div>
           </div>
         </section>
+
+        <section class="card profile-security-card" aria-labelledby="passwordSettingsTitle">
+          <div class="card-header">
+            <h3 class="card-title" id="passwordSettingsTitle">
+              <i data-lucide="shield-check"></i>
+              Change Password
+            </h3>
+          </div>
+          <div class="card-body">
+            <p class="profile-security-hint">Enter your current password, then choose a new password with at least 12 characters.</p>
+            <form id="passwordChangeForm" class="password-change-form">
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="currentPassword" class="form-label">Current Password</label>
+                  <input id="currentPassword" name="currentPassword" class="form-control" type="password"
+                    autocomplete="current-password" maxlength="72" required>
+                </div>
+                <div class="form-group">
+                  <label for="newPassword" class="form-label">New Password</label>
+                  <input id="newPassword" name="newPassword" class="form-control" type="password"
+                    autocomplete="new-password" minlength="12" maxlength="72" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="confirmNewPassword" class="form-label">Confirm New Password</label>
+                <input id="confirmNewPassword" name="confirmNewPassword" class="form-control" type="password"
+                  autocomplete="new-password" minlength="12" maxlength="72" required>
+              </div>
+              <p id="passwordChangeError" class="form-error" role="alert" aria-live="polite"></p>
+              <div class="password-change-actions">
+                <button type="submit" id="changePasswordButton" class="btn btn-primary">
+                  <i data-lucide="key-round"></i>
+                  <span>Update Password</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
       </main>
     </div>
   </div>
 
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <script src="js/main.js"></script>
-  <script src="js/api.js"></script>
-  <script src="js/profile.js"></script>
+  <script src="js/main.js?v=6"></script>
+  <script src="js/api.js?v=7"></script>
+  <script src="js/profile.js?v=7"></script>
 </body>
 </html>

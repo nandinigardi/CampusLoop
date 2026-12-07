@@ -2,6 +2,7 @@ package com.campusloop.campusloop.service;
 
 import java.util.List;
 
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -49,12 +50,26 @@ public class RentalService {
     }
 
     @Transactional
-    public Rental updateRentalStatus(Long id, String status) {
+    public Rental updateRentalStatus(Long id, String status, Long studentId) {
 
         Rental rental = rentalRepository.findById(id).orElse(null);
 
         if (rental == null) {
             return null;
+        }
+
+        if (!rental.getOwner().getId().equals(studentId)
+                && !rental.getRenter().getId().equals(studentId)) {
+            throw new AccessDeniedException("You cannot update this rental.");
+        }
+
+        if ("Active".equals(status)
+                && !rental.getOwner().getId().equals(studentId)) {
+            throw new AccessDeniedException("Only the listing owner can activate a rental.");
+        }
+        if ("Completed".equals(status)
+                && !rental.getRenter().getId().equals(studentId)) {
+            throw new AccessDeniedException("Only the renter can mark a rental returned.");
         }
 
         if ("Completed".equals(rental.getStatus())) {
@@ -104,8 +119,5 @@ public class RentalService {
         }
 
         return rentalRepository.save(rental);
-    }
-    public void deleteRental(Long id) {
-        rentalRepository.deleteById(id);
     }
 }

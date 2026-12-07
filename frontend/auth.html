@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#12233f">
+  <title>Welcome to CampusLoop</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body class="auth-body">
+  <main class="auth-layout">
+    <section class="auth-story" aria-label="About CampusLoop">
+      <a class="auth-brand" href="auth.html">
+        <img src="assets/icons/logo.svg" alt="" class="auth-brand-mark">
+        <span>CampusLoop</span>
+      </a>
+      <div class="auth-story-content">
+        <span class="auth-eyebrow"><span class="auth-eyebrow-dot"></span> Your campus, shared</span>
+        <h1>Good things<br>go <span>further</span><br>together.</h1>
+        <p>Find the gear you need, lend what you don't, and make campus life a little easier for everyone.</p>
+        <div class="auth-proof">
+          <div class="auth-proof-avatars" aria-hidden="true">
+            <span>AM</span><span>JR</span><span>SK</span>
+          </div>
+          <div><strong>Made for student life</strong><small>Share more. Spend less.</small></div>
+        </div>
+      </div>
+      <div class="auth-floating-card auth-floating-top">
+        <span class="auth-float-icon"><i data-lucide="repeat-2"></i></span>
+        <span><strong>Borrow nearby</strong><small>Right on your campus</small></span>
+      </div>
+      <div class="auth-floating-card auth-floating-bottom">
+        <span class="auth-float-icon mint"><i data-lucide="leaf"></i></span>
+        <span><strong>Waste less</strong><small>Make sharing a habit</small></span>
+      </div>
+      <div class="auth-story-orb auth-orb-one"></div>
+      <div class="auth-story-orb auth-orb-two"></div>
+      <div class="auth-story-footer">A smarter way to campus.</div>
+    </section>
+
+    <section class="auth-panel" aria-labelledby="authTitle">
+      <div class="auth-panel-top"><span>STUDENT MARKETPLACE</span><i data-lucide="sparkles"></i></div>
+      <div class="auth-card">
+        <div class="auth-mobile-brand">
+          <img src="assets/icons/logo.svg" alt="" class="auth-brand-mark">
+          <span>CampusLoop</span>
+        </div>
+        <div class="auth-heading-wrap">
+          <div class="auth-kicker" id="authKicker">YOUR CAMPUS IS CLOSER</div>
+          <h2 id="authTitle">Welcome back</h2>
+          <p id="authDescription">Sign in to pick up where you left off.</p>
+        </div>
+
+        <form id="loginForm" class="auth-form">
+          <label class="auth-field">
+            <span>Email address</span>
+            <span class="auth-input-wrap"><i data-lucide="mail"></i><input name="email" type="email" autocomplete="email" placeholder="you@college.edu" maxlength="254" required></span>
+          </label>
+          <label class="auth-field">
+            <span>Password <small>Password reset is not available yet</small></span>
+            <span class="auth-input-wrap"><i data-lucide="lock-keyhole"></i><input name="password" type="password" autocomplete="current-password" placeholder="Enter your password" maxlength="72" required></span>
+          </label>
+          <p class="auth-error" id="loginError" role="alert" aria-live="polite"></p>
+          <button type="submit" class="auth-submit"><span>Sign in</span><i data-lucide="arrow-right"></i></button>
+          <p class="auth-switch">New around here? <button type="button" class="auth-link" id="showRegister">Create an account</button></p>
+        </form>
+
+        <form id="registerForm" class="auth-form" hidden>
+          <label class="auth-field">
+            <span>Full name</span>
+            <span class="auth-input-wrap"><i data-lucide="user-round"></i><input name="fullName" type="text" autocomplete="name" placeholder="Your name" maxlength="120" required></span>
+          </label>
+          <label class="auth-field">
+            <span>Campus email</span>
+            <span class="auth-input-wrap"><i data-lucide="mail"></i><input name="email" type="email" autocomplete="email" placeholder="you@college.edu" maxlength="254" required></span>
+          </label>
+          <label class="auth-field">
+            <span>Password <small>12+ characters</small></span>
+            <span class="auth-input-wrap"><i data-lucide="lock-keyhole"></i><input name="password" type="password" autocomplete="new-password" placeholder="Create a strong password" minlength="12" maxlength="72" required></span>
+          </label>
+          <label class="auth-field">
+            <span>College or university <small>Optional</small></span>
+            <span class="auth-input-wrap"><i data-lucide="school"></i><input name="college" type="text" autocomplete="organization" placeholder="Your campus" maxlength="200"></span>
+          </label>
+          <p class="auth-error" id="registerError" role="alert" aria-live="polite"></p>
+          <button type="submit" class="auth-submit"><span>Create account</span><i data-lucide="arrow-right"></i></button>
+          <p class="auth-switch">Already a member? <button type="button" class="auth-link" id="showLogin">Sign in</button></p>
+        </form>
+        <p class="auth-terms">By continuing, you agree to use CampusLoop respectfully and keep your campus community safe.</p>
+      </div>
+      <footer class="auth-panel-footer"><span>© CampusLoop</span><span>Built for campus life</span></footer>
+    </section>
+  </main>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="js/api.js?v=6"></script>
+  <script src="js/auth.js?v=6"></script>
+</body>
+</html>

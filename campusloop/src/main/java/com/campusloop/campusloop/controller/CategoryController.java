@@ -2,25 +2,22 @@ package com.campusloop.campusloop.controller;
 
 import java.util.List;
 
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import com.campusloop.campusloop.entity.Category;
 import com.campusloop.campusloop.service.CategoryService;
 
 @RestController
 @RequestMapping("/api/categories")
-@CrossOrigin(origins = "*")
 public class CategoryController {
 
     private final CategoryService categoryService;
 
     public CategoryController(CategoryService categoryService) {
         this.categoryService = categoryService;
-    }
-
-    @PostMapping
-    public Category addCategory(@RequestBody Category category) {
-        return categoryService.addCategory(category);
     }
 
     @GetMapping
@@ -33,16 +30,4 @@ public class CategoryController {
         return categoryService.getCategoryById(id);
     }
 
-    @PutMapping("/{id}")
-    public Category updateCategory(
-            @PathVariable Long id,
-            @RequestBody Category category) {
-        return categoryService.updateCategory(id, category);
-    }
-
-    @DeleteMapping("/{id}")
-    public String deleteCategory(@PathVariable Long id) {
-        categoryService.deleteCategory(id);
-        return "Category deleted successfully!";
-    }
 }

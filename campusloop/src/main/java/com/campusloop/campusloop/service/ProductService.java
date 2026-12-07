@@ -2,6 +2,7 @@ package com.campusloop.campusloop.service;
 
 import java.util.List;
 
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 
 import com.campusloop.campusloop.entity.Product;
@@ -30,12 +31,7 @@ public class ProductService {
     }
 
     // Add Product
-    public Product addProduct(Product product) {
-
-        if (product.getOwner() == null ||
-            product.getOwner().getId() == null) {
-            throw new IllegalArgumentException("Owner ID is required");
-        }
+    public Product addProduct(Product product, Long ownerId) {
 
         if (product.getCategory() == null ||
             product.getCategory().getId() == null) {
@@ -43,7 +39,7 @@ public class ProductService {
         }
 
         Student owner = studentRepository.findById(
-            product.getOwner().getId()
+            ownerId
         ).orElseThrow(() ->
             new IllegalArgumentException("Student not found"));
 
@@ -84,7 +80,7 @@ public class ProductService {
     }
 
     // Update Product
-    public Product updateProduct(Long id, Product product) {
+    public Product updateProduct(Long id, Product product, Long ownerId) {
 
         Product existingProduct = productRepository.findById(id)
             .orElse(null);
@@ -93,20 +89,14 @@ public class ProductService {
             return null;
         }
 
-        if (product.getOwner() == null ||
-            product.getOwner().getId() == null) {
-            throw new IllegalArgumentException("Owner ID is required");
+        if (!existingProduct.getOwner().getId().equals(ownerId)) {
+            throw new AccessDeniedException("You can only update your own listings.");
         }
 
         if (product.getCategory() == null ||
             product.getCategory().getId() == null) {
             throw new IllegalArgumentException("Category ID is required");
         }
-
-        Student owner = studentRepository.findById(
-            product.getOwner().getId()
-        ).orElseThrow(() ->
-            new IllegalArgumentException("Student not found"));
 
         Category category = categoryRepository.findById(
             product.getCategory().getId()
@@ -115,7 +105,6 @@ public class ProductService {
 
         existingProduct.setName(product.getName());
         existingProduct.setDescription(product.getDescription());
-        existingProduct.setOwner(owner);
         existingProduct.setCategory(category);
         existingProduct.setPricePerDay(product.getPricePerDay());
         existingProduct.setDeposit(product.getDeposit());
@@ -127,7 +116,12 @@ public class ProductService {
     }
 
     // Delete Product
-    public void deleteProduct(Long id) {
-        productRepository.deleteById(id);
+    public void deleteProduct(Long id, Long ownerId) {
+        Product product = productRepository.findById(id)
+            .orElseThrow(() -> new IllegalArgumentException("Product not found"));
+        if (!product.getOwner().getId().equals(ownerId)) {
+            throw new AccessDeniedException("You can only delete your own listings.");
+        }
+        productRepository.delete(product);
     }
 }

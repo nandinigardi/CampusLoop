@@ -11,7 +11,7 @@
 
 async function loadRequests() {
     try {
-        const apiRequests = await window.CampusLoopAPI.getRequestsByOwner(1);
+        const apiRequests = await window.CampusLoopAPI.getRequestsByOwner();
 
         allRequests = apiRequests.map(function (r) {
             return {
@@ -21,7 +21,6 @@ async function loadRequests() {
                 productImage: r.product.imageUrl || '',
                 requesterName: r.requester.fullName,
                 requesterCollege: r.requester.college,
-                requesterEmail: r.requester.email,
                 startDate: r.startDate,
                 endDate: r.endDate,
                 days: r.days,
@@ -94,7 +93,6 @@ async function loadRequests() {
           '<td>' +
             '<div style="font-weight:600;color:var(--primary);">' + SS.escapeHtml(req.requesterName) + '</div>' +
             '<div style="font-size:0.77rem;color:var(--muted);">' + SS.escapeHtml(req.requesterCollege) + '</div>' +
-            '<div style="font-size:0.75rem;color:var(--muted);">' + SS.escapeHtml(req.requesterEmail) + '</div>' +
           '</td>' +
           '<td style="white-space:nowrap;">' +
             '<div style="font-weight:500;">' + SS.formatDate(req.startDate) + '</div>' +

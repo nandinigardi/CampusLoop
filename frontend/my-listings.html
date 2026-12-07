@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=7">
   <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body data-page="my-listings">
@@ -101,8 +101,8 @@
           <i data-lucide="x"></i>
         </button>
       </div>
-      <form id="editListingForm">
-        <div class="modal-body" style="display:flex;flex-direction:column;gap:14px;">
+      <form id="editListingForm" class="edit-listing-form">
+        <div class="modal-body edit-listing-modal-body">
           <input type="hidden" id="editItemId">
           <div class="form-group">
             <label for="editItemName" class="form-label">Item Name</label>
@@ -131,11 +131,11 @@
           </div>
           <div class="form-grid-2">
             <div class="form-group">
-              <label for="editItemPrice" class="form-label">Price / Day ($)</label>
+              <label for="editItemPrice" class="form-label">Price / Day (₹)</label>
               <input type="number" id="editItemPrice" class="form-control" min="1" required>
             </div>
             <div class="form-group">
-              <label for="editItemDeposit" class="form-label">Security Deposit ($)</label>
+              <label for="editItemDeposit" class="form-label">Security Deposit (₹)</label>
               <input type="number" id="editItemDeposit" class="form-control" min="0" required>
             </div>
           </div>
@@ -150,7 +150,7 @@
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-outline" id="cancelEditModal">Cancel</button>
-          <button type="submit" class="btn btn-primary">Save Changes</button>
+          <button type="submit" class="btn btn-primary"><i data-lucide="save"></i> Save Changes</button>
         </div>
       </form>
     </div>
@@ -178,8 +178,8 @@
   </div>
 
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <script src="js/main.js"></script>
-  <script src="js/api.js"></script>
-  <script src="js/listings.js"></script>
+  <script src="js/main.js?v=6"></script>
+  <script src="js/api.js?v=6"></script>
+  <script src="js/listings.js?v=6"></script>
 </body>
 </html>

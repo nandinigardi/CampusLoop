@@ -2,14 +2,17 @@ package com.campusloop.campusloop.controller;
 
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.campusloop.campusloop.entity.Product;
+import com.campusloop.campusloop.security.CampusLoopUserDetails;
 import com.campusloop.campusloop.service.ProductService;
 
 @RestController
 @RequestMapping("/api/products")
-@CrossOrigin(origins = "*")
 public class ProductController {
 
     private final ProductService productService;
@@ -19,8 +22,10 @@ public class ProductController {
     }
 
     @PostMapping
-    public Product addProduct(@RequestBody Product product) {
-        return productService.addProduct(product);
+    public Product addProduct(
+            @RequestBody Product product,
+            @AuthenticationPrincipal CampusLoopUserDetails user) {
+        return productService.addProduct(product, user.getStudentId());
     }
 
     @GetMapping
@@ -33,9 +38,10 @@ public class ProductController {
         return productService.getProductById(id);
     }
 
-    @GetMapping("/owner/{ownerId}")
-    public List<Product> getProductsByOwner(@PathVariable Long ownerId) {
-        return productService.getProductsByOwner(ownerId);
+    @GetMapping("/mine")
+    public List<Product> getMyProducts(
+            @AuthenticationPrincipal CampusLoopUserDetails user) {
+        return productService.getProductsByOwner(user.getStudentId());
     }
 
     @GetMapping("/category/{categoryId}")
@@ -51,13 +57,24 @@ public class ProductController {
     @PutMapping("/{id}")
     public Product updateProduct(
             @PathVariable Long id,
-            @RequestBody Product product) {
-        return productService.updateProduct(id, product);
+            @RequestBody Product product,
+            @AuthenticationPrincipal CampusLoopUserDetails user) {
+        Product updated = productService.updateProduct(id, product, user.getStudentId());
+        if (updated == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found.");
+        }
+        return updated;
     }
 
     @DeleteMapping("/{id}")
-    public String deleteProduct(@PathVariable Long id) {
-        productService.deleteProduct(id);
+    public String deleteProduct(
+            @PathVariable Long id,
+            @AuthenticationPrincipal CampusLoopUserDetails user) {
+        try {
+            productService.deleteProduct(id, user.getStudentId());
+        } catch (IllegalArgumentException exception) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found.");
+        }
         return "Product deleted successfully!";
     }
 }

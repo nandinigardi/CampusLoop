@@ -111,4 +111,70 @@
     bottom: 16px;
     max-width: none;
   }
+
+  .password-change-actions .btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 900px) {
+  .auth-layout {
+    grid-template-columns: minmax(0, .85fr) minmax(430px, 1fr);
+  }
+
+  .auth-story {
+    padding: 38px;
+  }
+
+  .auth-floating-card {
+    display: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .auth-layout {
+    display: block;
+  }
+
+  .auth-story {
+    display: none;
+  }
+
+  .auth-panel {
+    min-height: 100vh;
+    padding: 30px 24px;
+  }
+
+  .auth-panel-top {
+    display: none;
+  }
+
+  .auth-card {
+    margin: auto;
+  }
+
+  .auth-mobile-brand {
+    display: inline-flex;
+    margin-bottom: 38px;
+    color: #172b4d;
+  }
+
+  .auth-heading-wrap h2 {
+    font-size: 1.9rem;
+  }
+
+  .auth-panel-footer {
+    margin-top: 36px;
+  }
+}
+
+@media (max-width: 380px) {
+  .auth-panel {
+    padding-right: 18px;
+    padding-left: 18px;
+  }
+
+  .auth-heading-wrap h2 {
+    font-size: 1.7rem;
+  }
 }

@@ -7,6 +7,7 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.access.AccessDeniedException;
 
 import com.campusloop.campusloop.entity.*;
 import com.campusloop.campusloop.repository.*;
@@ -32,7 +33,7 @@ public class RentalRequestService {
     }
 
     // Create a new rental request
-    public RentalRequest addRequest(RentalRequest request) {
+    public RentalRequest addRequest(RentalRequest request, Long requesterId) {
 
         Product product = productRepository.findById(
             request.getProduct().getId()
@@ -40,7 +41,7 @@ public class RentalRequestService {
             new IllegalArgumentException("Product not found"));
 
         Student requester = studentRepository.findById(
-            request.getRequester().getId()
+            requesterId
         ).orElseThrow(() ->
             new IllegalArgumentException("Student not found"));
 
@@ -110,13 +111,17 @@ public class RentalRequestService {
 
     // Accept or reject a rental request
     @Transactional
-    public RentalRequest updateRequestStatus(Long id, String status) {
+    public RentalRequest updateRequestStatus(Long id, String status, Long ownerId) {
 
         RentalRequest request = requestRepository.findById(id)
             .orElse(null);
 
         if (request == null) {
             return null;
+        }
+
+        if (!request.getOwner().getId().equals(ownerId)) {
+            throw new AccessDeniedException("Only the listing owner can process this request.");
         }
 
         if (!"Pending".equals(request.getStatus())) {
@@ -206,7 +211,13 @@ public class RentalRequestService {
     }
 
     // Delete a rental request
-    public void deleteRequest(Long id) {
-        requestRepository.deleteById(id);
+    public void deleteRequest(Long id, Long studentId) {
+        RentalRequest request = requestRepository.findById(id)
+            .orElseThrow(() -> new IllegalArgumentException("Rental request not found"));
+        if (!request.getOwner().getId().equals(studentId)
+                && !request.getRequester().getId().equals(studentId)) {
+            throw new AccessDeniedException("You cannot delete this rental request.");
+        }
+        requestRepository.delete(request);
     }
 }
